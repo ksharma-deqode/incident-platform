@@ -17,5 +17,5 @@ def test_fingerprint_keeps_service_separate():
 
 
 def test_fingerprint_collapses_whitespace_and_case():
-    assert fingerprint("payments", "  TIMEOUT   after 12 ms ") == \
+    assert fingerprint("payments", "  TIMEOUT   after 10 ms ") == \
            "payments|timeout after # ms"

@@ -8,11 +8,12 @@ Order of joins (from the handbook):
 """
 from __future__ import annotations
 
+
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
-from core.dependencies import is_dependency
+from core.dependencies import depends_on, is_dependency
 from core.events import Event
 from core.fingerprint import fingerprint
 from core.time_cleaner import to_utc
@@ -105,3 +106,20 @@ def _join_reason(
                 return f"dependency: {event.service} <-> {e.service}"
 
     return None
+
+def find_first_failing_service(
+    unhealthy_services: set[str],
+) -> str | None:
+    """Return the first failing service: unhealthy and no unhealthy dependency.
+
+    Returns None if no service qualifies (e.g. every unhealthy service
+    depends on another unhealthy service).
+    """
+    candidates = [
+        s for s in unhealthy_services
+        if not any(dep in unhealthy_services for dep in depends_on(s))
+    ]
+    if not candidates:
+        return None
+    # Deterministic tie-break: alphabetical
+    return sorted(candidates)[0]

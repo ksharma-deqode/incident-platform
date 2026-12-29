@@ -34,4 +34,4 @@ models/
 .vscode/
 
 # Docker
-*.log
+*.log.pytest_cache/

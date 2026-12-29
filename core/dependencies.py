@@ -4,6 +4,7 @@
 DEPENDENCIES: dict[str, list[str]] = {
     "gateway": ["orders", "users", "search"],
     "orders": ["payments", "stock", "users", "email"],
+    "checkout": ["orders", "payments"], 
     "payments": ["database"],
     "stock": ["database"],
     "users": ["database"],

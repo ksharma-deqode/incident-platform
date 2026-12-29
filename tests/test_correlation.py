@@ -87,3 +87,35 @@ def test_order_independence():
     g2 = correlate(list(reversed(events)))
     assert len(g1) == len(g2) == 1
     assert {e.service for e in g1[0].events} == {e.service for e in g2[0].events}
+
+from core.correlation import find_first_failing_service
+
+
+def test_first_failing_service_payments():
+    # payments unhealthy, orders unhealthy (depends on payments)
+    assert find_first_failing_service({"payments", "orders"}) == "payments"
+
+
+def test_first_failing_service_ignores_dependents():
+    # gateway depends on orders, orders depends on payments
+    # all unhealthy → first failing is payments
+    assert find_first_failing_service({"gateway", "orders", "payments"}) == "payments"
+
+
+def test_first_failing_service_single():
+    assert find_first_failing_service({"payments"}) == "payments"
+
+
+def test_first_failing_service_database_first():
+    # everything unhealthy → database has no dependencies → it's first
+    assert find_first_failing_service(
+        {"database", "payments", "orders", "gateway"}
+    ) == "database"
+
+
+def test_first_failing_service_none_when_no_candidate():
+    # If every unhealthy service depends on another unhealthy service,
+    # there is no clean "first" — return None.
+    # (In practice the dependency map is a DAG, so this shouldn't happen,
+    # but the function must handle it.)
+    assert find_first_failing_service(set()) is None

@@ -1,0 +1,56 @@
+import json
+from datetime import datetime, timezone
+
+import pytest
+
+from core.events import Event, parse_json_log
+
+
+def test_parse_valid_json_log():
+    line = json.dumps({
+        "service": "payments",
+        "level": "ERROR",
+        "message": "Timeout after 3021 ms for order 4512",
+        "time": "2026-01-15T14:07:22Z",
+    })
+    event = parse_json_log(line)
+    assert event.service == "payments"
+    assert event.level == "ERROR"
+    assert event.message == "Timeout after 3021 ms for order 4512"
+    assert event.time == datetime(2026, 1, 15, 14, 7, 22, tzinfo=timezone.utc)
+    assert event.trace_id is None
+    assert event.source == "json_log"
+
+
+def test_parse_json_log_with_trace_id():
+    line = json.dumps({
+        "service": "orders",
+        "level": "ERROR",
+        "message": "Payments call failed",
+        "time": "2026-01-15T14:07:22+00:00",
+        "trace_id": "9f8e7d6c5b",
+    })
+    event = parse_json_log(line)
+    assert event.trace_id == "9f8e7d6c5b"
+
+
+def test_parse_malformed_json_raises():
+    with pytest.raises(ValueError, match="Invalid JSON"):
+        parse_json_log("{not valid json")
+
+
+def test_parse_json_missing_fields_raises():
+    line = json.dumps({"service": "payments", "level": "ERROR"})
+    with pytest.raises(ValueError, match="Missing required fields"):
+        parse_json_log(line)
+
+
+def test_event_time_normalised_to_utc():
+    e = Event(
+        service="payments",
+        level="ERROR",
+        message="x",
+        time="2026-01-15T14:07:22+05:30",
+    )
+    assert e.time.tzinfo == timezone.utc
+    assert e.time.hour == 8  # 14:07 +05:30 → 08:37 UTC

@@ -106,3 +106,52 @@ def test_parse_metric_missing_dot_raises():
 def test_parse_metric_malformed_raises():
     with pytest.raises(ValueError, match="Unrecognised metric format"):
         parse_metric("not a metric line")
+
+from core.events import parse_alert, parse_deployment
+
+
+def test_parse_alert_valid():
+    event = parse_alert({
+        "service": "payments",
+        "severity": "critical",
+        "message": "DB connections exhausted",
+        "time": "2026-01-15T14:07:22Z",
+    })
+    assert event.service == "payments"
+    assert event.level == "critical"
+    assert event.message == "DB connections exhausted"
+    assert event.source == "alert"
+
+
+def test_parse_alert_accepts_level_key():
+    event = parse_alert({
+        "service": "orders",
+        "level": "warning",
+        "message": "slow response",
+        "time": "2026-01-15T14:07:22Z",
+    })
+    assert event.level == "warning"
+
+
+def test_parse_alert_missing_fields_raises():
+    with pytest.raises(ValueError, match="Alert missing required fields"):
+        parse_alert({"service": "payments"})
+
+
+def test_parse_deployment_valid():
+    event = parse_deployment({
+        "service": "payments",
+        "version": "2.3",
+        "deployed_at": "2026-01-15T14:02:00Z",
+        "deployed_by": "alice",
+    })
+    assert event.service == "payments"
+    assert event.level == "INFO"
+    assert event.message == "deployed version=2.3 by=alice"
+    assert event.time == datetime(2026, 1, 15, 14, 2, 0, tzinfo=timezone.utc)
+    assert event.source == "deployment"
+
+
+def test_parse_deployment_missing_fields_raises():
+    with pytest.raises(ValueError, match="Deployment missing required fields"):
+        parse_deployment({"service": "payments"})

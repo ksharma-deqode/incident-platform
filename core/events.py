@@ -135,3 +135,57 @@ def parse_metric(line: str) -> Event:
         trace_id=None,
         source="metric",
     )
+
+def parse_alert(payload: dict) -> Event:
+    """Parse an alert payload into an Event.
+
+    Expected keys: service, severity (or level), message, time.
+    """
+    if not isinstance(payload, dict):
+        raise ValueError("Alert payload must be a dict")
+
+    severity = payload.get("severity") or payload.get("level")
+    missing = [
+        k for k in ("service", "message", "time")
+        if k not in payload
+    ]
+    if not severity:
+        missing.append("severity (or level)")
+    if missing:
+        raise ValueError(f"Alert missing required fields: {missing}")
+
+    return Event(
+        service=payload["service"],
+        level=str(severity),
+        message=payload["message"],
+        time=payload["time"],
+        trace_id=payload.get("trace_id"),
+        source="alert",
+    )
+
+
+def parse_deployment(payload: dict) -> Event:
+    """Parse a deployment event into an Event.
+
+    Expected keys: service, version, deployed_at, deployed_by.
+    The version and deployer are encoded in the message.
+    """
+    if not isinstance(payload, dict):
+        raise ValueError("Deployment payload must be a dict")
+
+    missing = [
+        k for k in ("service", "version", "deployed_at")
+        if k not in payload
+    ]
+    if missing:
+        raise ValueError(f"Deployment missing required fields: {missing}")
+
+    deployed_by = payload.get("deployed_by", "unknown")
+    return Event(
+        service=payload["service"],
+        level="INFO",
+        message=f"deployed version={payload['version']} by={deployed_by}",
+        time=payload["deployed_at"],
+        trace_id=None,
+        source="deployment",
+    )

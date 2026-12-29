@@ -77,3 +77,32 @@ def test_parse_text_log_message_with_spaces():
     line = "2026-01-15 14:07:22 WARN orders Payments call failed, request 9f8e7d6c5b"
     event = parse_text_log(line)
     assert event.message == "Payments call failed, request 9f8e7d6c5b"
+
+from core.events import parse_metric
+
+
+def test_parse_metric_valid():
+    line = "payments.db_connections 100 2026-01-15T14:07:22Z"
+    event = parse_metric(line)
+    assert event.service == "payments"
+    assert event.level == "INFO"
+    assert event.message == "db_connections=100"
+    assert event.time == datetime(2026, 1, 15, 14, 7, 22, tzinfo=timezone.utc)
+    assert event.source == "metric"
+
+
+def test_parse_metric_float_value():
+    line = "payments.cpu_usage 0.87 2026-01-15T14:07:22Z"
+    event = parse_metric(line)
+    assert event.message == "cpu_usage=0.87"
+
+
+def test_parse_metric_missing_dot_raises():
+    line = "db_connections 100 2026-01-15T14:07:22Z"
+    with pytest.raises(ValueError, match="must be '<service>.<metric>'"):
+        parse_metric(line)
+
+
+def test_parse_metric_malformed_raises():
+    with pytest.raises(ValueError, match="Unrecognised metric format"):
+        parse_metric("not a metric line")

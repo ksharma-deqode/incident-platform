@@ -97,3 +97,41 @@ def parse_text_log(line: str) -> Event:
         trace_id=None,
         source="text_log",
     )
+
+_METRIC_RE = re.compile(
+    r"^(?P<service_metric>[A-Za-z0-9_.-]+)\s+"
+    r"(?P<value>-?\d+(?:\.\d+)?)\s+"
+    r"(?P<time>\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?)$"
+)
+
+
+def parse_metric(line: str) -> Event:
+    """Parse one metric line into an Event.
+
+    Format: <service>.<metric> <value> <time>
+    Example: payments.db_connections 100 2026-01-15T14:07:22Z
+
+    The metric name and value are encoded in the message so downstream
+    code can read them without re-parsing.
+    """
+    line = line.strip()
+    m = _METRIC_RE.match(line)
+    if not m:
+        raise ValueError(f"Unrecognised metric format: {line!r}")
+
+    service_metric = m.group("service_metric")
+    if "." not in service_metric:
+        raise ValueError(
+            f"Metric must be '<service>.<metric>', got: {service_metric!r}"
+        )
+    service, metric_name = service_metric.split(".", 1)
+    value = m.group("value")
+
+    return Event(
+        service=service,
+        level="INFO",
+        message=f"{metric_name}={value}",
+        time=m.group("time"),
+        trace_id=None,
+        source="metric",
+    )

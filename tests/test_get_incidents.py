@@ -5,6 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.auth import reset_tokens
 from app.db import Base, IncidentRow, get_db
 from app.main import app
 
@@ -23,6 +24,19 @@ def _override_get_db():
     finally:
         db.close()
 
+
+@pytest.fixture(autouse=True)
+def _reset_tokens():
+    reset_tokens()
+    yield
+    reset_tokens()
+
+
+@pytest.fixture
+def auth_headers(client):
+    r = client.post("/auth/login", json={"username": "admin", "password": "admin123"})
+    token = r.json()["token"]
+    return {"Authorization": f"Bearer {token}"}
 
 @pytest.fixture(autouse=True)
 def _setup_db():
@@ -61,24 +75,24 @@ def _seed_incidents():
     db.close()
 
 
-def test_list_incidents_empty(client):
-    response = client.get("/incidents")
+def test_list_incidents_empty(client,auth_headers):
+    response = client.get("/incidents", headers=auth_headers)
     assert response.status_code == 200
     assert response.json() == []
 
 
-def test_list_incidents_returns_all(client):
+def test_list_incidents_returns_all(client,auth_headers):
     _seed_incidents()
-    response = client.get("/incidents")
+    response = client.get("/incidents", headers=auth_headers)
     assert response.status_code == 200
     body = response.json()
     assert len(body) == 2
     assert {i["first_service"] for i in body} == {"payments", "search"}
 
 
-def test_list_incidents_filter_by_status(client):
+def test_list_incidents_filter_by_status(client,auth_headers):
     _seed_incidents()
-    response = client.get("/incidents?status=open")
+    response = client.get("/incidents?status=open",headers=auth_headers)
     assert response.status_code == 200
     body = response.json()
     assert len(body) == 1

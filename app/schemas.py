@@ -44,3 +44,19 @@ class CorrelateOut(BaseModel):
     """Result of running correlation."""
     incidents_created: int
     incidents: list[IncidentOut]
+
+class IncidentEventOut(BaseModel):
+    """One event joined to an incident, with the reason it was joined."""
+    event_id: int
+    service: str
+    level: str
+    message: str
+    time: datetime
+    reason: str
+
+    model_config = {"from_attributes": True}
+
+
+class IncidentDetailOut(IncidentOut):
+    """Incident plus its joined events."""
+    events: list[IncidentEventOut] = []

@@ -7,6 +7,7 @@ fastapi==0.115.6
 uvicorn[standard]==0.34.0
 alembic==1.14.0
 sqlalchemy==2.0.36
+httpx==0.28.1          # for FastAPI TestClient
 
 # Stage 3+
 pyspark==3.5.3

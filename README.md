@@ -114,8 +114,8 @@ alerts in five minutes. This system:
 | Stage | Course                       | What the product can do after it                                        | Status     |
 | ----- | ---------------------------- | ----------------------------------------------------------------------- | ---------- |
 | 0     | Git and basics               | Anyone can download and test the project                                | ✅ Done    |
-| 1     | Python                       | Reads logs and groups many alerts into one incident                     | ⬜ Planned |
-| 2     | FastAPI                      | Receives alerts and shows incidents through an API with login           | ⬜ Planned |
+| 1     | Python                       | Reads logs and groups many alerts into one incident                     | ✅ Done    |
+| 2     | FastAPI                      | Receives alerts and shows incidents through an API with login           | ✅ Done    |
 | 3     | PySpark                      | Analyses large log history and compares it with deployments             | ⬜ Planned |
 | 4     | GenAI fundamentals           | Writes a clear incident summary from the facts                          | ⬜ Planned |
 | 5     | RAG                          | Finds the right runbook for the right version, with sources             | ⬜ Planned |

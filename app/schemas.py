@@ -27,3 +27,15 @@ class EventOut(BaseModel):
     fingerprint: str
 
     model_config = {"from_attributes": True}
+
+class IncidentOut(BaseModel):
+    """Stored incident returned to the client."""
+    id: int
+    title: str
+    status: str
+    severity: str
+    first_service: str | None = None
+    started_at: datetime
+    ended_at: datetime | None = None
+
+    model_config = {"from_attributes": True}

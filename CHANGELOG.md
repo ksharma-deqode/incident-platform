@@ -1,5 +1,16 @@
 # Changelog
 
+## [Stage 2] — FastAPI
+- FastAPI app with `GET /health`
+- SQLite + SQLAlchemy models (`EventRow`, `IncidentRow`, `IncidentEventRow`)
+- Alembic migrations for events, incidents, incident_events
+- `POST /events` — receive and store alerts
+- `GET /incidents` — list incidents with optional status filter
+- `POST /incidents/correlate` — run correlation on stored events
+- `GET /incidents/{id}` — incident detail with joined events and reasons
+- `POST /auth/login` — token login
+- Protected incident endpoints with Bearer token
+
 ## [Stage 1] — Python core
 - Event model + parsers: JSON logs, plain text logs, metrics, alerts, deployments
 - Time cleaner: UTC normalisation + wrong clock detection

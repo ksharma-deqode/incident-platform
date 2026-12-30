@@ -39,3 +39,8 @@ class IncidentOut(BaseModel):
     ended_at: datetime | None = None
 
     model_config = {"from_attributes": True}
+
+class CorrelateOut(BaseModel):
+    """Result of running correlation."""
+    incidents_created: int
+    incidents: list[IncidentOut]

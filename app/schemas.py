@@ -1,0 +1,29 @@
+"""Pydantic request/response schemas for the API."""
+from __future__ import annotations
+
+from datetime import datetime
+
+from pydantic import BaseModel, Field
+
+
+class EventIn(BaseModel):
+    """Incoming event payload."""
+    service: str = Field(..., min_length=1)
+    level: str = Field(..., min_length=1)
+    message: str = Field(..., min_length=1)
+    time: datetime
+    trace_id: str | None = None
+
+
+class EventOut(BaseModel):
+    """Stored event returned to the client."""
+    id: int
+    service: str
+    level: str
+    message: str
+    time: datetime
+    trace_id: str | None = None
+    source: str
+    fingerprint: str
+
+    model_config = {"from_attributes": True}

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+
 from sqlalchemy import (
     DateTime,
     ForeignKey,
@@ -95,3 +96,10 @@ class IncidentEventRow(Base):
 def create_tables() -> None:
     """Create all tables. Used in tests and early dev before Alembic."""
     Base.metadata.create_all(bind=engine)
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()

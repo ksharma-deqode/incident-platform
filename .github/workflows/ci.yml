@@ -17,6 +17,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
@@ -30,10 +36,13 @@ jobs:
 
       - name: Lint (syntax check)
         run: |
-          python -m compileall -q core simulator tests
+          python -m compileall -q core simulator tests spark_jobs app
 
-      - name: tests
-        run: pytest -q
+      - name: tests (fast)
+        run: pytest -q -m "not slow"
+
+      - name: tests (slow — Spark)
+        run: pytest -q -m slow
 
       - name: Verify simulator runs
         run: python -m simulator.services

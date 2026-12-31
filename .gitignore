@@ -34,4 +34,4 @@ models/
 .vscode/
 
 # Docker
-*.log
+*.logdata/lake/

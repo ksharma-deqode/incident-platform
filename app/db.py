@@ -5,7 +5,9 @@ from datetime import datetime, timezone
 
 
 from sqlalchemy import (
+    Boolean,
     DateTime,
+    Float,
     ForeignKey,
     Integer,
     String,
@@ -92,6 +94,29 @@ class IncidentEventRow(Base):
         DateTime(timezone=True), nullable=False, default=_utcnow
     )
 
+
+class NormalLevelRow(Base):
+    __tablename__ = "normal_levels"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    service: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    metric_name: Mapped[str] = mapped_column(String(64), nullable=False)
+    hour_of_day: Mapped[int] = mapped_column(Integer, nullable=False)
+    p50: Mapped[float] = mapped_column(Float, nullable=False)
+    p95: Mapped[float] = mapped_column(Float, nullable=False)
+    p99: Mapped[float] = mapped_column(Float, nullable=False)
+    mean: Mapped[float] = mapped_column(Float, nullable=False)
+    count: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class DeploymentImpactRow(Base):
+    __tablename__ = "deployment_impact"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    service: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    version: Mapped[str] = mapped_column(String(32), nullable=False)
+    deployed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    before: Mapped[float | None] = mapped_column(Float, nullable=True)
+    after: Mapped[float | None] = mapped_column(Float, nullable=True)
+    likely_related: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 def create_tables() -> None:
     """Create all tables. Used in tests and early dev before Alembic."""

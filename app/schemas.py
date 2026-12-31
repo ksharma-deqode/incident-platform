@@ -60,3 +60,24 @@ class IncidentEventOut(BaseModel):
 class IncidentDetailOut(IncidentOut):
     """Incident plus its joined events."""
     events: list[IncidentEventOut] = []
+
+class NormalLevelOut(BaseModel):
+    service: str
+    metric_name: str
+    hour_of_day: int
+    p50: float
+    p95: float
+    p99: float
+    mean: float
+    count: int
+    model_config = {"from_attributes": True}
+
+
+class DeploymentImpactOut(BaseModel):
+    service: str
+    version: str
+    deployed_at: datetime
+    before: float | None
+    after: float | None
+    likely_related: bool
+    model_config = {"from_attributes": True}

@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     app_env: str = "dev"
     log_level: str = "INFO"
     database_url: str = "sqlite:///./incident.db"
+    simulator_seed: int = 42
 
 
 settings = Settings()

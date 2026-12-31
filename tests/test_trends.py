@@ -150,3 +150,21 @@ def test_deployment_impact_filter_by_service(client, auth_headers):
     assert len(body) == 1
     assert body[0]["service"] == "payments"
     assert body[0]["likely_related"] is True
+
+def test_normal_levels_with_value_flags_anomalous(client, auth_headers):
+    _seed_normal_levels()
+    r = client.get(
+        "/trends/normal-levels?service=payments&metric=db_connections&value=95",
+        headers=auth_headers,
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body) == 1
+    assert body[0]["is_anomalous"] is True
+
+
+def test_normal_levels_without_value_returns_none(client, auth_headers):
+    _seed_normal_levels()
+    r = client.get("/trends/normal-levels?service=payments", headers=auth_headers)
+    assert r.status_code == 200
+    assert r.json()[0]["is_anomalous"] is None

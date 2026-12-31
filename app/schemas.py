@@ -70,6 +70,8 @@ class NormalLevelOut(BaseModel):
     p99: float
     mean: float
     count: int
+    is_anomalous: bool | None = None
+    
     model_config = {"from_attributes": True}
 
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## [Stage 3] — PySpark
+- Synthetic log generator: 5M lines Parquet, fixed seed, wrong clocks, late logs, rare errors, metrics
+- PySpark local session + Parquet reader
+- Normal levels per (service, metric, hour): p50/p95/p99/mean
+- Deployment impact: error rate before/after each deployment, likely-related vs misleading
+- Loader: Spark Parquet results → SQLite (`normal_levels`, `deployment_impact`)
+- `GET /trends/normal-levels` and `GET /trends/deployment-impact` (auth protected)
+- Trend anomaly: `is_anomalous(value, p95)`
+- Slow end-to-end test (100k rows)
+
 ## [Stage 2] — FastAPI
 - FastAPI app with `GET /health`
 - SQLite + SQLAlchemy models (`EventRow`, `IncidentRow`, `IncidentEventRow`)
